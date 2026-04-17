@@ -6,37 +6,38 @@
     <title>Dots and Boxes Multiplayer</title>
     <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
     <style>
-        body { font-family: 'Segoe UI', sans-serif; background: #121212; color: #fff; display: flex; flex-direction: column; align-items: center; padding: 20px; text-align: center; margin: 0; touch-action: manipulation; }
-        h1 { color: #4CAF50; margin-bottom: 10px; }
+        body { font-family: 'Segoe UI', sans-serif; background: #121212; color: #fff; display: flex; flex-direction: column; align-items: center; padding: 15px; text-align: center; margin: 0; touch-action: manipulation; }
+        h1 { color: #4CAF50; margin-bottom: 10px; font-size: 1.8rem; }
         
-        .panel { background: #1e1e1e; padding: 25px; border-radius: 12px; width: 100%; max-width: 400px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
-        input { padding: 15px; font-size: 1.2rem; width: 100%; margin-bottom: 15px; border-radius: 8px; border: 2px solid #333; background: #222; color: #fff; text-align: center; text-transform: uppercase; box-sizing: border-box; }
+        .panel { background: #1e1e1e; padding: 20px; border-radius: 12px; width: 100%; max-width: 400px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+        input { padding: 12px; font-size: 1.2rem; width: 100%; margin-bottom: 15px; border-radius: 8px; border: 2px solid #333; background: #222; color: #fff; text-align: center; text-transform: uppercase; box-sizing: border-box; }
         button { background-color: #4CAF50; color: white; border: none; padding: 15px; font-size: 1.2rem; border-radius: 8px; cursor: pointer; width: 100%; font-weight: bold; transition: 0.2s; margin-bottom: 15px; }
         button:active { transform: scale(0.95); background-color: #45a049; }
         .btn-blue { background-color: #2196F3; }
         
         #game-panel { display: none; width: 100%; max-width: 400px; }
         
-        .scoreboard { display: flex; justify-content: space-between; background: #333; padding: 15px; border-radius: 8px; margin-bottom: 15px; align-items: center; }
-        .score-box h3 { font-size: 0.9rem; color: #aaa; margin: 0 0 5px 0; }
-        .score-box p { font-size: 2rem; margin: 0; font-weight: bold; }
-        .p1-color { color: #2196F3; } /* Host is Blue */
-        .p2-color { color: #F44336; } /* Joiner is Red */
+        .scoreboard { display: flex; justify-content: space-between; background: #333; padding: 10px 15px; border-radius: 8px; margin-bottom: 15px; align-items: center; }
+        .score-box h3 { font-size: 0.8rem; color: #aaa; margin: 0 0 5px 0; }
+        .score-box p { font-size: 1.8rem; margin: 0; font-weight: bold; }
+        .p1-color { color: #2196F3; } 
+        .p2-color { color: #F44336; } 
         
-        #status-msg { font-size: 1.2rem; font-weight: bold; height: 30px; margin-bottom: 15px; padding: 10px; border-radius: 8px; background: #222; }
+        #status-msg { font-size: 1.1rem; font-weight: bold; height: 25px; margin-bottom: 10px; padding: 8px; border-radius: 8px; background: #222; }
 
         /* Board Styling */
-        #board-container { position: relative; background: #1a1a1a; border-radius: 12px; margin: 0 auto; padding: 15px; box-shadow: inset 0 0 10px #000; }
+        #board-container { position: relative; background: #1a1a1a; border-radius: 12px; margin: 0 auto; padding: 15px; box-shadow: inset 0 0 10px #000; touch-action: none; }
         
-        .dot { position: absolute; background: #fff; border-radius: 50%; z-index: 10; width: 12px; height: 12px; }
+        .dot { position: absolute; background: #fff; border-radius: 50%; z-index: 10; width: 10px; height: 10px; }
         .line { position: absolute; background: #333; cursor: pointer; z-index: 5; border-radius: 4px; transition: 0.2s; }
         .line:hover { background: #555; }
         
-        /* Mobile tap areas are larger than the visual line */
-        .line-h { height: 24px; transform: translateY(-6px); } 
-        .line-v { width: 24px; transform: translateX(-6px); }
+        /* Mobile tap areas - made thick so they are easy to tap */
+        .line-h { height: 24px; transform: translateY(-7px); } 
+        .line-v { width: 24px; transform: translateX(-7px); }
         
-        .box { position: absolute; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: bold; z-index: 1; transition: 0.3s; opacity: 0; border-radius: 6px; }
+        /* Adjusted font size so initials fit in smaller boxes */
+        .box { position: absolute; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: bold; z-index: 1; transition: 0.3s; opacity: 0; border-radius: 6px; }
 
         #restart-btn { background-color: #f44336; display: none; margin-top: 20px; }
     </style>
@@ -47,17 +48,16 @@
 
     <div class="panel" id="lobby-panel">
         <input type="text" id="player-initial" placeholder="YOUR INITIAL (e.g. A)" maxlength="1">
-        
         <button onclick="createRoom()">Create Room (Host)</button>
         <p style="margin: 15px 0; color: #aaa;">— OR —</p>
         <input type="text" id="room-code" placeholder="4-LETTER CODE" maxlength="4">
         <button onclick="joinRoom()" class="btn-blue">Join Friend</button>
-        <p id="lobby-msg" style="color: #FFC107; font-weight: bold; margin-top: 15px;"></p>
+        <p id="lobby-msg" style="color: #FFC107; font-weight: bold; margin-top: 10px;"></p>
     </div>
 
     <div id="game-panel">
-        <div style="background: #222; padding: 10px; border-radius: 8px; margin-bottom: 15px; font-weight: bold; color: #aaa;">
-            Room: <span id="room-display" style="letter-spacing: 2px; color: #fff;">---</span>
+        <div style="background: #222; padding: 8px; border-radius: 8px; margin-bottom: 10px; font-weight: bold; color: #aaa; font-size: 0.9rem;">
+            Room Code: <span id="room-display" style="letter-spacing: 2px; color: #fff;">---</span>
         </div>
 
         <div class="scoreboard">
@@ -82,11 +82,16 @@
         let peer = null; let conn = null;
         let isHost = false; let myPlayerId = 0;
         
-        // Game State Variables
-        const rows = 4; const cols = 4; // 4x4 boxes = 5x5 dots
+        // --- NEW GRID SIZES FOR MOBILE ---
+        const rows = 7; // 7 boxes tall (8 dots)
+        const cols = 5; // 5 boxes wide (6 dots)
+        const spacing = 55; // Pixels between dots (optimized for mobile screens)
+        const dotSize = 10;
+        const offset = 15; // Padding inside the board container
+        
         let hLines = []; let vLines = []; let boxes = [];
         let p1Score = 0; let p2Score = 0;
-        let currentTurn = 1; // 1 = Host, 2 = Joiner
+        let currentTurn = 1; 
         
         let myInitial = ''; let oppInitial = '';
 
@@ -107,19 +112,15 @@
         // --- DRAW THE GRID ---
         function drawBoard() {
             ui.board.innerHTML = '';
-            const spacing = 65; // pixels between dots
-            const dotSize = 12;
-            const offset = 15; // padding
-
+            
+            // Calculate total board size
             ui.board.style.width = (cols * spacing + dotSize + (offset*2)) + 'px';
             ui.board.style.height = (rows * spacing + dotSize + (offset*2)) + 'px';
 
-            // Reset Game Arrays
             hLines = Array(rows+1).fill().map(()=>Array(cols).fill(0));
             vLines = Array(rows).fill().map(()=>Array(cols+1).fill(0));
             boxes = Array(rows).fill().map(()=>Array(cols).fill(0));
 
-            // Create DOM Elements
             for(let r=0; r<=rows; r++) {
                 for(let c=0; c<=cols; c++) {
                     const top = r * spacing + offset;
@@ -131,7 +132,7 @@
                     dot.style.top = top + 'px'; dot.style.left = left + 'px';
                     ui.board.appendChild(dot);
 
-                    // Draw Horizontal Line (Hitbox)
+                    // Draw Horizontal Line
                     if (c < cols) {
                         const hLine = document.createElement('div');
                         hLine.className = 'line line-h';
@@ -143,7 +144,7 @@
                         ui.board.appendChild(hLine);
                     }
 
-                    // Draw Vertical Line (Hitbox)
+                    // Draw Vertical Line
                     if (r < rows) {
                         const vLine = document.createElement('div');
                         vLine.className = 'line line-v';
@@ -224,88 +225,69 @@
         }
 
         function setupConnection() {
-            // Exchange Initials
             conn.send({ type: 'INIT', initial: myInitial });
-
             conn.on('data', (data) => {
                 if (data.type === 'INIT') {
                     oppInitial = data.initial;
                     if (isHost) {
                         ui.p2Name.innerText = oppInitial;
-                        conn.send({ type: 'INIT', initial: myInitial }); // Send back to joiner
+                        conn.send({ type: 'INIT', initial: myInitial }); 
                         updateTurnUI();
                     } else {
                         ui.p1Name.innerText = oppInitial;
                         updateTurnUI();
                     }
                 } 
-                else if (data.type === 'MOVE') {
-                    applyMove(data.lType, data.r, data.c, data.player);
-                }
-                else if (data.type === 'RESTART') {
-                    resetGame();
-                }
+                else if (data.type === 'MOVE') { applyMove(data.lType, data.r, data.c, data.player); }
+                else if (data.type === 'RESTART') { resetGame(); }
             });
+            conn.on('close', () => { ui.status.innerText = "Opponent disconnected!"; ui.restartBtn.style.display = 'none'; });
         }
 
         // --- GAME LOGIC ---
         function playMove(lType, r, c) {
-            // Validate it is my turn and line is empty
             if (currentTurn !== myPlayerId) return;
             if (lType === 'h' && hLines[r][c] !== 0) return;
             if (lType === 'v' && vLines[r][c] !== 0) return;
 
-            // Send to friend
             conn.send({ type: 'MOVE', lType: lType, r: r, c: c, player: myPlayerId });
-            
-            // Apply to my board
             applyMove(lType, r, c, myPlayerId);
         }
 
         function applyMove(lType, r, c, player) {
-            // Mark line
             if (lType === 'h') hLines[r][c] = player;
             else vLines[r][c] = player;
 
-            // Color the line visually
             const lineEl = document.getElementById(`${lType}-${r}-${c}`);
             lineEl.style.backgroundColor = player === 1 ? '#2196F3' : '#F44336';
-            // Make line thinner so it looks nice when clicked
-            if(lType === 'h') { lineEl.style.height = '6px'; lineEl.style.transform = 'translateY(3px)'; }
-            else { lineEl.style.width = '6px'; lineEl.style.transform = 'translateX(3px)'; }
+            if(lType === 'h') { lineEl.style.height = '6px'; lineEl.style.transform = 'translateY(2px)'; }
+            else { lineEl.style.width = '6px'; lineEl.style.transform = 'translateX(2px)'; }
 
             let completedBox = false;
 
-            // Check if any boxes were completed
             if (lType === 'h') {
-                if (r > 0 && checkBox(r-1, c, player)) completedBox = true; // Box above
-                if (r < rows && checkBox(r, c, player)) completedBox = true; // Box below
+                if (r > 0 && checkBox(r-1, c, player)) completedBox = true; 
+                if (r < rows && checkBox(r, c, player)) completedBox = true; 
             } else {
-                if (c > 0 && checkBox(r, c-1, player)) completedBox = true; // Box left
-                if (c < cols && checkBox(r, c, player)) completedBox = true; // Box right
+                if (c > 0 && checkBox(r, c-1, player)) completedBox = true; 
+                if (c < cols && checkBox(r, c, player)) completedBox = true; 
             }
 
-            // EXTRA TURN RULE: Switch turn ONLY if no box was completed
-            if (!completedBox) {
-                currentTurn = currentTurn === 1 ? 2 : 1;
-            }
+            if (!completedBox) currentTurn = currentTurn === 1 ? 2 : 1;
 
             updateTurnUI();
             checkGameOver();
         }
 
         function checkBox(r, c, player) {
-            if (boxes[r][c] !== 0) return false; // Already claimed
+            if (boxes[r][c] !== 0) return false; 
 
-            // If all 4 borders are drawn (not 0)
             if (hLines[r][c] !== 0 && hLines[r+1][c] !== 0 && vLines[r][c] !== 0 && vLines[r][c+1] !== 0) {
                 boxes[r][c] = player;
                 
-                // Add Score
                 if (player === 1) p1Score++; else p2Score++;
                 ui.p1Score.innerText = p1Score; ui.p2Score.innerText = p2Score;
 
-                // Stamp Initial and Color
                 const boxEl = document.getElementById(`box-${r}-${c}`);
                 boxEl.innerText = player === myPlayerId ? myInitial : oppInitial;
                 boxEl.style.backgroundColor = player === 1 ? 'rgba(33, 150, 243, 0.3)' : 'rgba(244, 67, 54, 0.3)';
@@ -341,7 +323,6 @@
             }
         }
 
-        // --- RESTART ---
         function triggerRestart() {
             conn.send({ type: 'RESTART' });
             resetGame();
@@ -350,7 +331,7 @@
         function resetGame() {
             p1Score = 0; p2Score = 0;
             ui.p1Score.innerText = "0"; ui.p2Score.innerText = "0";
-            currentTurn = 1; // P1 always starts first game
+            currentTurn = 1; 
             ui.restartBtn.style.display = 'none';
             drawBoard();
             updateTurnUI();
